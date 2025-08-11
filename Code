@@ -1,0 +1,131 @@
+%%html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Variable Refactor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .code-editor {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            height: 400px;
+            outline: none;
+            resize: none;
+            overflow: auto;
+        }
+        .code-output {
+             white-space: pre-wrap;
+             word-wrap: break-word;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-6xl mx-auto bg-slate-800 p-6 sm:p-8 rounded-xl shadow-2xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-white">Code Variable Refactor</h1>
+            <p class="text-slate-400 mt-2">Paste your code, provide a new word, and see the magic happen!</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="flex flex-col gap-6">
+                <div>
+                    <label for="codeInput" class="block text-lg font-medium mb-2 text-slate-300">Original Code</label>
+                    <textarea id="codeInput" class="code-editor w-full" spellcheck="false"></textarea>
+                </div>
+                <div>
+                    <label for="variableInput" class="block text-lg font-medium mb-2 text-slate-300">New Variable Word</label>
+                    <input type="text" id="variableInput" class="w-full bg-slate-700 border border-slate-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-sky-500 focus:border-sky-500" placeholder="e.g., word">
+                </div>
+                <button id="refactorBtn" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition-transform transform hover:scale-105 shadow-lg">
+                    Refactor Code
+                </button>
+            </div>
+
+            <div>
+                <label for="codeOutput" class="block text-lg font-medium mb-2 text-slate-300">Refactored Code</label>
+                <pre class="code-editor code-output"><code id="codeOutput"></code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const codeInputElement = document.getElementById('codeInput');
+        const variableInputElement = document.getElementById('variableInput');
+        const refactorButton = document.getElementById('refactorBtn');
+        const codeOutputElement = document.getElementById('codeOutput');
+
+        const initialCode = `import sys
+
+def solve():
+    a = int(sys.stdin.readline())
+    b = list(map(int, sys.stdin.readline().split()))
+    c = list(map(int, sys.stdin.readline().split()))
+    
+    d = list(b)
+    
+    for e in range(a - 1):
+        if d[e] != c[e]:
+            d[e] = d[e] ^ d[e+1]
+    
+    if d == c:
+        print("YES")
+    else:
+        print("NO")
+
+def main():
+    try:
+        f = int(sys.stdin.readline())
+        for _ in range(f):
+            solve()
+    except (IOError, ValueError):
+        pass
+
+if __name__ == "__main__":
+    main()`;
+        
+        codeInputElement.value = initialCode;
+
+        refactorButton.addEventListener('click', () => {
+            const originalCode = codeInputElement.value;
+            const newVarWord = variableInputElement.value;
+
+            if (!originalCode.trim()) {
+                codeOutputElement.textContent = "Please enter some code to refactor.";
+                return;
+            }
+            if (!newVarWord.trim()) {
+                codeOutputElement.textContent = "Please enter a word for the new variables.";
+                return;
+            }
+
+            const singleLetterVars = originalCode.match(/\b[a-zA-Z]\b/g) || [];
+            const uniqueSortedVars = [...new Set(singleLetterVars)].sort();
+
+            const varMap = new Map();
+            for (let i = 0; i < uniqueSortedVars.length && i < newVarWord.length; i++) {
+                const oldVar = uniqueSortedVars[i];
+                const newVar = newVarWord[i];
+                varMap.set(oldVar, newVar);
+            }
+
+            let refactoredCode = originalCode;
+            varMap.forEach((newVar, oldVar) => {
+                const regex = new RegExp('\\b' + oldVar + '\\b', 'g');
+                refactoredCode = refactoredCode.replace(regex, newVar);
+            });
+
+            codeOutputElement.textContent = refactoredCode;
+        });
+    </script>
+</body>
+</html>
